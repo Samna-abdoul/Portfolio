@@ -1,4 +1,4 @@
-name: Deploy React Portfolio to GitHub Pages
+name: Deploy Portfolio
 
 on:
   push:
@@ -10,36 +10,37 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - name: Checkout repository
+      - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Install dependencies
+      - name: Installer les dépendances
         run: npm install
 
-      - name: Build project
+      - name: Construire le projet
         run: npm run build
 
-      - name: Setup Pages
+      - name: Configurer GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Envoyer le dossier dist
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
-      - name: Deploy to GitHub Pages
+      - name: Déployer sur GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
